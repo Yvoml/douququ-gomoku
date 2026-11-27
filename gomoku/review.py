@@ -79,7 +79,7 @@ def analyze_game(moves, winner):
     if stats["key_moments"]:
         lines.append("\n## 胜负手")
         for e in stats["key_moments"]:
-            lines.append(f"- 第 {e['n']} 手 {e['coord']}（{'黑' if e['player']=='black' else '白'}）：局面分变化 {e['swing']:+d}")
+            lines.append(f"- 第 {e['n']} 手 {e['coord']}（{'黑' if e['player']=='black' else '白'}）：局面分变化 {round(e['swing']):+d}")
 
     # 败方建议
     if loser in ("black", "white"):

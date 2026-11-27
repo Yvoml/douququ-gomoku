@@ -41,7 +41,7 @@ async function showReview(gid) {
   try {
     const r = await api(`/api/games/${gid}/review`);
     if (r.review) {
-      box.innerHTML = renderMarkdown(r.review.text);
+      box.innerHTML = renderMarkdown(r.review.content);
       box.classList.remove("muted");
     } else {
       box.textContent = "尚未生成复盘。";

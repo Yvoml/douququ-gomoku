@@ -73,7 +73,7 @@ async function arenaReview() {
   box.textContent = "AI agent 正在复盘（含 LLM 点评，若已配置）…";
   try {
     const r = await api(`/api/games/${arenaState.id}/review`, { method: "POST" });
-    box.innerHTML = renderMarkdown(r.review.text);
+    box.innerHTML = renderMarkdown(r.review.content);
     box.classList.remove("muted");
     toast(`复盘完成（${r.review.engine === "llm" ? "本地+LLM" : "本地启发式"}）`);
   } catch (e) { box.textContent = e.message; }
