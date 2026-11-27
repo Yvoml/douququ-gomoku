@@ -33,11 +33,7 @@ body {
   background-position: center 32%;
   background-repeat: no-repeat;
   transform: scale(1.04);            /* 轻微溢出，避免边缘露白 */
-  animation: photoBreathe 26s ease-in-out infinite alternate;
-}
-@keyframes photoBreathe {
-  from { transform: scale(1.04) translateX(0); }
-  to   { transform: scale(1.09) translateX(-1.2%); }  /* 极缓的镜头漂移，像风吹树动 */
+  transition: opacity .12s linear, filter .12s linear;
 }
 /* 照片上的柔光遮罩：让卡片文字可读，同时保留真实质感 */
 #bg-photo::after {
@@ -46,8 +42,6 @@ body {
     linear-gradient(180deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,.03) 28%, rgba(255,255,255,.02) 60%, rgba(255,245,250,.14) 100%),
     radial-gradient(ellipse at 50% 42%, rgba(255,255,255,.04), rgba(120,60,90,.07));
 }
-/* 常驻自然层（流水/小草/花瓣），内容在其之上 */
-#nature-canvas { position: fixed; inset: 0; z-index: -2; display: block; pointer-events: none; }
 /* 开场动画覆盖层 */
 #sakura-overlay { position: fixed; inset: 0; z-index: 90; display: block; pointer-events: none; }
 #sakura-hint {
