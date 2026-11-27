@@ -1,5 +1,5 @@
 :root {
-  /* 樱花主题色板（取自照片：晴空蓝 / 樱花粉 / 草地绿 / 石径灰） */
+  /* 取自实拍照片：晴空蓝 / 樱花粉 / 草地绿 / 石径灰 */
   --sky: #2f7fd9;
   --sky-light: #8fd0f8;
   --sakura: #f7a8c3;
@@ -7,11 +7,11 @@
   --sakura-pale: #fff3f7;
   --grass: #4f9c38;
   --bg: #eaf4fb;
-  --panel: rgba(255, 249, 252, .82);
-  --panel2: rgba(255, 255, 255, .65);
+  --panel: rgba(255, 249, 252, .86);
+  --panel2: rgba(255, 255, 255, .72);
   --line: rgba(214, 140, 165, .38);
   --text: #4a2f3d;
-  --muted: #a06e84;
+  --muted: #8d6274;
   --accent: var(--sakura-deep);
   --accent2: #2e7ce0;
   --danger: #e05555;
@@ -24,25 +24,47 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
 }
-/* 全屏樱花场景（Canvas 插画） */
-#bg-scene { position: fixed; inset: 0; z-index: -1; display: block; }
+
+/* ===== 真实樱花照片背景：树冠占主画面 ===== */
+#bg-photo {
+  position: fixed; inset: 0; z-index: -3;
+  background-image: url("/static/img/sakura-real.jpg");
+  background-size: cover;
+  background-position: center 32%;
+  background-repeat: no-repeat;
+  transform: scale(1.04);            /* 轻微溢出，避免边缘露白 */
+  animation: photoBreathe 26s ease-in-out infinite alternate;
+}
+@keyframes photoBreathe {
+  from { transform: scale(1.04) translateX(0); }
+  to   { transform: scale(1.09) translateX(-1.2%); }  /* 极缓的镜头漂移，像风吹树动 */
+}
+/* 照片上的柔光遮罩：让卡片文字可读，同时保留真实质感 */
+#bg-photo::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,.03) 28%, rgba(255,255,255,.02) 60%, rgba(255,245,250,.14) 100%),
+    radial-gradient(ellipse at 50% 42%, rgba(255,255,255,.04), rgba(120,60,90,.07));
+}
+/* 常驻自然层（流水/小草/花瓣），内容在其之上 */
+#nature-canvas { position: fixed; inset: 0; z-index: -2; display: block; pointer-events: none; }
 /* 开场动画覆盖层 */
 #sakura-overlay { position: fixed; inset: 0; z-index: 90; display: block; pointer-events: none; }
 #sakura-hint {
   position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
   z-index: 91; color: #fff; font-size: 13px; letter-spacing: 2px;
-  text-shadow: 0 1px 8px rgba(120, 60, 90, .55);
+  text-shadow: 0 1px 8px rgba(120, 60, 90, .65);
   opacity: 0; transition: opacity .4s; pointer-events: none;
 }
-#sakura-hint.show { opacity: .9; }
+#sakura-hint.show { opacity: .92; }
 
 header {
   display: flex; align-items: center; gap: 16px;
   padding: 14px 28px;
-  background: rgba(255, 246, 250, .68);
-  backdrop-filter: blur(12px);
+  background: rgba(255, 246, 250, .72);
+  backdrop-filter: blur(14px);
   border-bottom: 1px solid rgba(214, 140, 165, .35);
-  box-shadow: 0 4px 22px rgba(217, 79, 126, .12);
+  box-shadow: 0 4px 22px rgba(120, 60, 90, .12);
   position: sticky; top: 0; z-index: 10;
 }
 header h1 {
@@ -54,11 +76,11 @@ header h1 {
 header .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
 nav.tabs { display: flex; gap: 6px; margin-left: auto; }
 nav.tabs button {
-  background: rgba(255,255,255,.5); color: var(--muted); border: 1px solid transparent;
+  background: rgba(255,255,255,.55); color: var(--muted); border: 1px solid transparent;
   padding: 8px 16px; border-radius: 999px; cursor: pointer; font-size: 14px;
   transition: all .18s;
 }
-nav.tabs button:hover { color: var(--text); background: rgba(255, 214, 228, .8); }
+nav.tabs button:hover { color: var(--text); background: rgba(255, 214, 228, .85); }
 nav.tabs button.active {
   color: #fff; border-color: transparent;
   background: linear-gradient(120deg, #f582ae, var(--sakura-deep));
@@ -68,23 +90,41 @@ main { max-width: 1180px; margin: 22px auto; padding: 0 20px; position: relative
 section.page { display: none; }
 section.page.active { display: block; animation: fadeIn .25s ease; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.grid { display: grid; grid-template-columns: minmax(0,1fr) 340px; gap: 20px; }
-@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+/* ===== 棋盘居中：风把花瓣吹散后从正中间浮上来 ===== */
+.board-center { display: flex; justify-content: center; margin: 8px auto 18px; }
+#play-card, #arena-card { width: min(700px, 100%); }
+/* 浮上动画：柔和、自然、略带景深，不是夸张的动画感 */
+#play-card, #arena-card {
+  transition: opacity 1.25s cubic-bezier(.22,.7,.24,1),
+              transform 1.25s cubic-bezier(.22,.7,.24,1),
+              filter 1.25s cubic-bezier(.22,.7,.24,1);
+}
+.board-hidden {
+  opacity: 0 !important;
+  transform: translateY(70px) scale(.955) !important;
+  filter: blur(7px) !important;
+}
+.side-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 940px; margin: 0 auto; }
+.side-panels.single { grid-template-columns: 1fr; max-width: 940px; }
+@media (max-width: 900px) { .side-panels { grid-template-columns: 1fr; } }
+
 .card {
   background: var(--panel);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(214, 140, 165, .4);
-  border-radius: 16px; padding: 18px;
-  box-shadow: 0 10px 32px rgba(120, 60, 90, .14);
+  backdrop-filter: blur(16px) saturate(1.15);
+  border: 1px solid rgba(255,255,255,.75);
+  border-radius: 18px; padding: 18px;
+  box-shadow: 0 14px 42px rgba(120, 60, 90, .18), inset 0 1px 0 rgba(255,255,255,.85);
   transition: border-color .2s, box-shadow .2s;
 }
-.card:hover { border-color: rgba(217, 79, 126, .5); box-shadow: 0 14px 40px rgba(120, 60, 90, .2); }
+.card:hover { box-shadow: 0 18px 50px rgba(120, 60, 90, .24); }
 .card h2 {
   font-size: 15px; margin-bottom: 12px; color: var(--sakura-deep);
   display: flex; align-items: center; gap: 8px;
 }
 .card h2::before { content: ""; width: 4px; height: 15px; border-radius: 2px; background: var(--sakura-deep); }
 .card h3 { font-size: 14px; margin: 12px 0 8px; }
+.toolbar { max-width: 940px; margin: 0 auto 18px; }
 button.btn {
   background: linear-gradient(180deg, #ff8fb5, var(--sakura-deep));
   color: #fff; border: none; border-radius: 10px;
@@ -94,26 +134,23 @@ button.btn {
 }
 button.btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(217, 79, 126, .42); }
 button.btn:active:not(:disabled) { transform: translateY(0); }
-button.btn.secondary { background: rgba(255,255,255,.85); color: var(--sakura-deep); border: 1px solid rgba(217, 79, 126, .45); box-shadow: none; }
+button.btn.secondary { background: rgba(255,255,255,.9); color: var(--sakura-deep); border: 1px solid rgba(217, 79, 126, .45); box-shadow: none; }
 button.btn.secondary:hover:not(:disabled) { background: #fff0f5; }
 button.btn:disabled { opacity: .45; cursor: not-allowed; }
 label.field { display: block; margin-bottom: 12px; font-size: 13px; color: var(--muted); }
 label.field select, label.field input {
   display: block; width: 100%; margin-top: 6px; padding: 8px 10px;
-  background: rgba(255,255,255,.85); color: var(--text); border: 1px solid var(--line); border-radius: 9px;
+  background: rgba(255,255,255,.92); color: var(--text); border: 1px solid var(--line); border-radius: 9px;
 }
 label.field select:focus, label.field input:focus { outline: 2px solid rgba(217,79,126,.35); }
-/* 棋盘卡片：开场动画中的隐/现 */
-#play-card, #arena-card { transition: opacity .9s ease, transform .9s ease, filter .9s ease; }
-.board-hidden { opacity: 0 !important; transform: scale(.94); filter: blur(8px); }
 #board, #arena-board {
   display: block; margin: 0 auto; border-radius: 14px; cursor: crosshair;
   width: 100%; max-width: 660px; height: auto;
-  box-shadow: 0 16px 44px rgba(160, 70, 110, .3), 0 3px 10px rgba(160, 70, 110, .18);
+  box-shadow: 0 18px 48px rgba(160, 70, 110, .32), 0 3px 10px rgba(160, 70, 110, .18);
   border: 6px solid #fff;
 }
 #status-bar { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; font-size: 14px; flex-wrap: wrap; }
-.chip { padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.85); border: 1px solid var(--line); font-size: 13px; transition: background .2s; }
+.chip { padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.9); border: 1px solid var(--line); font-size: 13px; transition: background .2s; }
 .chip.black::before, .chip.white::before { content: "● "; }
 .chip.white { color: #7c6470; }
 .muted { color: var(--muted); font-size: 13px; }
@@ -136,12 +173,12 @@ table.games tr:hover td { background: rgba(255, 214, 228, .35); }
 .speed-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
 input[type="range"] { flex: 1; accent-color: var(--sakura-deep); }
 .vs-box { display: flex; align-items: center; justify-content: center; gap: 24px; margin: 10px 0 18px; }
-.vs-box .fighter { text-align: center; width: 180px; background: rgba(255,255,255,.75); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.vs-box .fighter { text-align: center; width: 180px; background: rgba(255,255,255,.8); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
 .vs-box .fighter .name { font-weight: 700; font-size: 15px; }
 .vs-box .vs { font-size: 22px; font-weight: 900; color: var(--sakura-deep); }
 .toast {
   position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-  background: rgba(255, 255, 255, .92); border: 1px solid var(--sakura-deep); color: var(--text);
+  background: rgba(255, 255, 255, .95); border: 1px solid var(--sakura-deep); color: var(--text);
   padding: 10px 22px; border-radius: 12px; font-size: 14px; opacity: 0;
   transition: opacity .3s; pointer-events: none; z-index: 99;
   box-shadow: 0 10px 30px rgba(120, 60, 90, .25); backdrop-filter: blur(8px);
