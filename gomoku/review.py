@@ -60,7 +60,10 @@ def analyze_game(moves, winner):
 
     lines = []
     lines.append(f"# 复盘报告（共 {len(moves)} 手）")
-    lines.append(f"\n**结果**：{'黑胜' if winner == 'black' else '白胜' if winner == 'white' else '和棋'}")
+    if winner in ("black", "white"):
+        lines.append(f"\n**结果**：{'黑胜' if winner == 'black' else '白胜'}")
+    else:
+        lines.append("\n**结果**：进行中（按当前局面复盘）")
     if total["black"] == total["white"]:
         lines.append(f"\n双方失误数相当（黑 {total['black']} / 白 {total['white']}）。")
     else:
@@ -81,8 +84,8 @@ def analyze_game(moves, winner):
         for e in stats["key_moments"]:
             lines.append(f"- 第 {e['n']} 手 {e['coord']}（{'黑' if e['player']=='black' else '白'}）：局面分变化 {round(e['swing']):+d}")
 
-    # 败方建议
-    if loser in ("black", "white"):
+    # 败方建议（仅在对局已分胜负时给出）
+    if winner in ("black", "white"):
         name = "黑方" if loser == "black" else "白方"
         lines.append(f"\n## 给{name}的改进建议")
         tips = {

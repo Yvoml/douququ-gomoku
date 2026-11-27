@@ -51,7 +51,7 @@ label.field select, label.field input {
   display: block; width: 100%; margin-top: 6px; padding: 8px 10px;
   background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
 }
-#board { display: block; margin: 0 auto; background: #c8a05a; border-radius: 6px; cursor: crosshair; }
+#board, #arena-board { display: block; margin: 0 auto; background: #c8a05a; border-radius: 6px; cursor: crosshair; width: 100%; max-width: 652px; height: auto; }
 #status-bar { display: flex; gap: 18px; align-items: center; margin-bottom: 12px; font-size: 14px; flex-wrap: wrap; }
 .chip { padding: 4px 12px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); font-size: 13px; }
 .chip.black::before, .chip.white::before { content: "● "; }

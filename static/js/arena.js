@@ -4,6 +4,7 @@ let arenaTimer = null;
 let arenaRunning = false;
 
 const arenaBoard = document.getElementById("arena-board");
+drawBoard(arenaBoard, [], null, null, null);
 
 function arenaRender(s) {
   arenaState = s;
@@ -23,7 +24,7 @@ function setArenaButtons(running) {
   document.getElementById("arena-start").disabled = running;
   document.getElementById("arena-stop").disabled = !running;
   document.getElementById("arena-step").disabled = running || (arenaState && arenaState.status === "finished");
-  document.getElementById("arena-review").disabled = !arenaState || arenaState.status !== "finished";
+  document.getElementById("arena-review").disabled = !arenaState || arenaState.moves.length < 5;
   document.getElementById("arena-export").disabled = !arenaState;
 }
 

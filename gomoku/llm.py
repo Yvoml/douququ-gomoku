@@ -28,7 +28,12 @@ def chat(messages, timeout=60, temperature=0.7):
         resp.raise_for_status()
         data = resp.json()
         return data["choices"][0]["message"]["content"], None
-    except requests.RequestException as e:
-        return None, f"LLM 请求失败: {e}"
-    except (KeyError, ValueError) as e:
-        return None, f"LLM 响应格式异常: {e}"
+    except requests.exceptions.ConnectTimeout:
+        return None, "LLM 服务连接超时"
+    except requests.exceptions.ConnectionError:
+        return None, "LLM 服务无法连接（请检查 Base URL 与网络）"
+    except requests.exceptions.HTTPError as e:
+        code = e.response.status_code if e.response is not None else "?"
+        return None, f"LLM 接口返回 HTTP {code}（请检查 API Key / 模型名）"
+    except (KeyError, ValueError):
+        return None, "LLM 响应格式异常"

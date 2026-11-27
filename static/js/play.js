@@ -21,6 +21,7 @@ async function api(path, opts) {
 }
 
 const playBoard = document.getElementById("board");
+drawBoard(playBoard, [], null, null, null);  // 初始空棋盘
 
 function renderState(s) {
   curState = s;
