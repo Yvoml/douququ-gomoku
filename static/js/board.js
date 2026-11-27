@@ -1,6 +1,6 @@
 /* 棋盘渲染与交互（Canvas，15 路），支持多画布 */
 const SIZE = 15;
-const CELL = 42, PAD = 32;
+const CELL = 42, PAD = 36;
 const W = PAD * 2 + CELL * (SIZE - 1);
 
 function px(x) { return PAD + x * CELL; }
@@ -9,45 +9,103 @@ function py(y) { return PAD + y * CELL; }
 function drawBoard(canvas, moves, lastMove, winLine, suggest) {
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, W, W);
+
+  // ---- 木质棋盘底 + 光影 ----
   const grad = ctx.createLinearGradient(0, 0, W, W);
-  grad.addColorStop(0, "#d3a960");
+  grad.addColorStop(0, "#e0b96f");
+  grad.addColorStop(0.5, "#d0a75c");
   grad.addColorStop(1, "#b98c46");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, W);
-  ctx.strokeStyle = "rgba(60,35,10,.65)";
+  // 木纹（随机细线，视觉质感）
+  ctx.save();
+  ctx.globalAlpha = 0.05;
+  ctx.strokeStyle = "#5a3a12";
+  for (let i = 0; i < 26; i++) {
+    const yy = (i * 971) % W;
+    ctx.beginPath();
+    ctx.moveTo(0, yy);
+    ctx.bezierCurveTo(W * 0.3, yy + ((i * 53) % 9) - 4, W * 0.7, yy - ((i * 37) % 9) + 4, W, yy);
+    ctx.stroke();
+  }
+  ctx.restore();
+  // 内阴影
+  const inner = ctx.createRadialGradient(W / 2, W / 2, W * 0.35, W / 2, W / 2, W * 0.75);
+  inner.addColorStop(0, "rgba(0,0,0,0)");
+  inner.addColorStop(1, "rgba(60,35,10,.18)");
+  ctx.fillStyle = inner;
+  ctx.fillRect(0, 0, W, W);
+
+  // ---- 网格 ----
+  ctx.strokeStyle = "rgba(60,35,10,.7)";
   ctx.lineWidth = 1;
   for (let i = 0; i < SIZE; i++) {
     ctx.beginPath(); ctx.moveTo(px(0), py(i)); ctx.lineTo(px(SIZE - 1), py(i)); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(px(i), py(0)); ctx.lineTo(px(i), py(SIZE - 1)); ctx.stroke();
   }
+  // 外框加粗
+  ctx.lineWidth = 2;
+  ctx.strokeRect(px(0), py(0), CELL * (SIZE - 1), CELL * (SIZE - 1));
+
+  // ---- 星位 ----
   [[3,3],[11,3],[7,7],[3,11],[11,11]].forEach(([x,y]) => {
-    ctx.beginPath(); ctx.arc(px(x), py(y), 3.2, 0, Math.PI*2);
-    ctx.fillStyle = "rgba(60,35,10,.8)"; ctx.fill();
+    ctx.beginPath(); ctx.arc(px(x), py(y), 3.5, 0, Math.PI*2);
+    ctx.fillStyle = "rgba(60,35,10,.85)"; ctx.fill();
   });
+
+  // ---- 坐标标注 ----
+  ctx.fillStyle = "rgba(70,42,12,.75)";
+  ctx.font = "600 11px ui-monospace, monospace";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (let x = 0; x < SIZE; x++) ctx.fillText(String.fromCharCode(65 + x), px(x), PAD - 20);
+  for (let y = 0; y < SIZE; y++) ctx.fillText(String(y + 1), PAD - 22, py(y));
+
+  // ---- 胜利连线（发光） ----
   if (winLine) {
-    ctx.strokeStyle = "rgba(255,107,107,.85)";
-    ctx.lineWidth = 6; ctx.lineCap = "round";
+    ctx.save();
+    ctx.shadowColor = "#ff6b6b"; ctx.shadowBlur = 14;
+    ctx.strokeStyle = "rgba(255,96,96,.9)";
+    ctx.lineWidth = 7; ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(px(winLine[0][0]), py(winLine[0][1]));
     ctx.lineTo(px(winLine[4][0]), py(winLine[4][1]));
     ctx.stroke();
+    ctx.restore();
   }
+
+  // ---- 棋子（立体渐变 + 投影） ----
   moves.forEach(m => {
     const x = px(m.x), y = py(m.y);
+    ctx.save();
+    ctx.shadowColor = "rgba(40,20,0,.45)";
+    ctx.shadowBlur = 4; ctx.shadowOffsetY = 2;
+    const g = ctx.createRadialGradient(x - 5, y - 6, 2, x, y, 18);
+    if (m.player === "black") {
+      g.addColorStop(0, "#5a5a5a"); g.addColorStop(0.45, "#222"); g.addColorStop(1, "#000");
+    } else {
+      g.addColorStop(0, "#ffffff"); g.addColorStop(0.55, "#f0f0f0"); g.addColorStop(1, "#c9c9c9");
+    }
     ctx.beginPath(); ctx.arc(x, y, 17, 0, Math.PI * 2);
-    ctx.fillStyle = m.player === "black" ? "#151515" : "#f4f4f4";
-    ctx.fill();
-    if (m.player === "black") { ctx.strokeStyle = "#000"; ctx.lineWidth = 1; ctx.stroke(); }
-    else { ctx.strokeStyle = "#bbb"; ctx.stroke(); }
+    ctx.fillStyle = g; ctx.fill();
+    ctx.restore();
+    if (m.player === "black") { ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.lineWidth = 1; ctx.stroke(); }
+    else { ctx.strokeStyle = "rgba(120,120,120,.55)"; ctx.lineWidth = 1; ctx.stroke(); }
   });
+
+  // ---- 最后一手标记（呼吸圈） ----
   if (lastMove) {
-    ctx.beginPath(); ctx.arc(px(lastMove.x), py(lastMove.y), 5, 0, Math.PI * 2);
-    ctx.fillStyle = lastMove.player === "black" ? "#ffb84d" : "#ff8a3d";
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(px(lastMove.x), py(lastMove.y), 9, 0, Math.PI * 2);
+    ctx.strokeStyle = "#ffb84d"; ctx.lineWidth = 2.5;
+    ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
   }
+
+  // ---- AI 推荐点 ----
   if (suggest) {
-    ctx.beginPath(); ctx.arc(px(suggest.x), py(suggest.y), 8, 0, Math.PI*2);
+    ctx.save();
+    ctx.shadowColor = "#4da3ff"; ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.arc(px(suggest.x), py(suggest.y), 9, 0, Math.PI*2);
     ctx.strokeStyle = "#4da3ff"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.restore();
   }
 }
 
