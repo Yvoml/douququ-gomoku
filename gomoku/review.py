@@ -16,13 +16,8 @@ def _fmt_moves(board):
 
 
 def _winning_points(board, p):
-    """对手当前可直接成五的点。"""
-    from gomoku.ai import SCORES
-    pts = []
-    for x, y in ai.candidates(board, limit=30):
-        if ai._point_score(board, x, y, p) >= SCORES["five"]:
-            pts.append((x, y))
-    return pts
+    """对手当前可直接成五的点（复用 AI 的战术检测）。"""
+    return ai._five_points(board, p)
 
 
 def analyze_game(moves, winner):

@@ -168,13 +168,57 @@ def _minimax(board, depth, alpha, beta, maximizing, ai_player):
         return best
 
 
+def _five_points(board, p):
+    """p 当前可直接成五的点。"""
+    pts = []
+    for x, y in candidates(board, limit=30):
+        if _point_score(board, x, y, p) >= SCORES["five"]:
+            pts.append((x, y))
+    return pts
+
+
+def _live_four_points(board, p):
+    """p 落子后能形成活四（两个成五点，对手堵不住）的点。"""
+    pts = []
+    for x, y in candidates(board, limit=30):
+        if SCORES["live_four"] <= _point_score(board, x, y, p) < SCORES["five"]:
+            pts.append((x, y))
+    return pts
+
+
 def best_move(board, level=2):
-    """AI agent 决策入口。返回 (x, y, 评估分)。"""
+    """AI agent 决策入口。返回 (x, y, 评估分)。
+
+    level>=2 时先走战术层（强制着法），再进入搜索：
+      1. 自己能立即成五 -> 直接下
+      2. 对手有成五点   -> 必须堵
+      3. 自己能成活四   -> 下一手必胜，直接下
+      4. 对手能成活四   -> 堵住
+    """
     p = board.next_player()
+    opp = WHITE if p == BLACK else BLACK
     moves = candidates(board, limit=12 if level >= 3 else 20)
     if not moves:
         c = SIZE // 2
         return (c, c, 0)
+
+    if level >= 2:
+        # 战术层
+        for x, y in moves:
+            if _point_score(board, x, y, p) >= SCORES["five"]:
+                return (x, y, SCORES["five"])          # 1. 立即取胜
+        opp_fives = _five_points(board, opp)
+        if opp_fives:
+            x, y = max(opp_fives, key=lambda xy: _point_score(board, xy[0], xy[1], p))
+            return (x, y, -SCORES["five"])             # 2. 被迫堵五
+        for x, y in moves:
+            if SCORES["live_four"] <= _point_score(board, x, y, p) < SCORES["five"]:
+                return (x, y, SCORES["live_four"])     # 3. 制造活四
+        opp_l4 = _live_four_points(board, opp)
+        if opp_l4:
+            x, y = max(opp_l4, key=lambda xy: _point_score(board, xy[0], xy[1], p))
+            return (x, y, -SCORES["live_four"])        # 4. 防守活四点
+
     if level <= 1:  # 入门：纯贪心一步
         scored = [(_point_score(board, x, y, p) + 0.9 * _point_score(
             board, x, y, BLACK if p == WHITE else WHITE), x, y) for x, y in moves]
