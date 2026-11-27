@@ -89,7 +89,7 @@ def list_games(limit=100):
         rows = get_conn().execute(
             "SELECT id, mode, black_type, white_type, ai_level_black,"
             " ai_level_white, status, winner, created_at, ended_at,"
-            " LENGTH(moves) AS moves_len FROM games ORDER BY id DESC LIMIT ?",
+            " json_array_length(moves) AS move_count FROM games ORDER BY id DESC LIMIT ?",
             (limit,),
         ).fetchall()
         return [dict(r) for r in rows]

@@ -114,16 +114,51 @@
   </section>
 
   <!-- ============ 对局库 ============ -->
-  <section id="page-library" class="page"></section>
+  <section id="page-library" class="page">
+    <div class="card">
+      <h2>历史对局（SQLite 持久化）</h2>
+      <table class="games">
+        <thead><tr><th>#</th><th>模式</th><th>黑方</th><th>白方</th><th>状态</th><th>手数</th><th>时间</th><th>操作</th></tr></thead>
+        <tbody id="games-tbody"><tr><td colspan="8" class="muted">加载中…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="card" id="review-card" style="margin-top:16px;display:none">
+      <h2 id="review-title">复盘报告</h2>
+      <div id="library-review-box" class="muted">—</div>
+    </div>
+  </section>
 
   <!-- ============ 设置 ============ -->
-  <section id="page-settings" class="page"></section>
+  <section id="page-settings" class="page">
+    <div class="card" style="max-width:560px">
+      <h2>接入 AI（OpenAI 兼容接口）</h2>
+      <p class="muted" style="margin-bottom:14px">
+        填入任意 OpenAI 兼容的大模型服务地址，AI agent 将用它在复盘时生成「AI 教练点评」。
+        未配置时复盘自动回退到本地启发式分析。
+      </p>
+      <label class="field">Base URL（如 https://api.openai.com/v1）
+        <input id="llm-url" placeholder="https://api.openai.com/v1">
+      </label>
+      <label class="field">API Key
+        <input id="llm-key" type="password" placeholder="sk-...">
+      </label>
+      <label class="field">模型名（如 gpt-4o-mini / deepseek-chat / qwen-plus）
+        <input id="llm-model" placeholder="gpt-4o-mini">
+      </label>
+      <div class="actions">
+        <button class="btn" id="llm-save">保存配置</button>
+        <span class="muted" id="llm-status"></span>
+      </div>
+    </div>
+  </section>
 </main>
 <div class="toast" id="toast"></div>
 
 <script src="/static/js/board.js"></script>
 <script src="/static/js/play.js"></script>
 <script src="/static/js/arena.js"></script>
+<script src="/static/js/library.js"></script>
+<script src="/static/js/settings.js"></script>
 <script src="/static/js/tabs.js"></script>
 </body>
 </html>
