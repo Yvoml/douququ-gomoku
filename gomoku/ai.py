@@ -205,6 +205,22 @@ def best_move(board, level=2):
     return (bx, by, best)
 
 
+def quick_suggest(board):
+    """快速推荐着法（纯贪心，不做搜索），用于复盘时逐步对比。"""
+    p = board.next_player()
+    opp = WHITE if p == BLACK else BLACK
+    best = (-1, None)
+    for x, y in candidates(board, limit=20):
+        sc = _point_score(board, x, y, p) + 0.9 * _point_score(board, x, y, opp)
+        if sc > best[0]:
+            best = (sc, (x, y))
+    if best[1] is None:
+        c = SIZE // 2
+        return (c, c, 0)
+    x, y = best[1]
+    return (x, y, best[0])
+
+
 def analyze_position(board):
     """局面分析：双方分值、优势方、推荐着法（供'对局分析'功能）。"""
     p = board.next_player()

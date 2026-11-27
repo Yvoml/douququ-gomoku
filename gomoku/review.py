@@ -19,16 +19,35 @@ def analyze_game(moves, winner):
     """本地启发式复盘，返回 (markdown 文本, 结构化数据)。"""
     board = Board()
     events = []  # 每步的评估 swing
+    missed = {"black": [], "white": []}  # 错失更优着法
+    agree = {"black": 0, "white": 0}     # 与 AI 推荐一致的手数
+    side_moves = {"black": 0, "white": 0}
     prev_eval = 0  # 黑方视角
     for m in moves:
         p = BLACK if m["player"] == "black" else WHITE
+        # 落子前：对比 AI 推荐点与实战点（同步走棋前局面）
+        sx, sy, _ = ai.quick_suggest(board)
+        best_coord = Board.coord_name(sx, sy)
         board.grid[m["y"]][m["x"]] = p
+        board.moves.append({"player": m["player"], "x": m["x"], "y": m["y"], "n": m["n"]})
         ev_black = ai.evaluate(board, BLACK)
         swing = ev_black - prev_eval
         events.append({"n": m["n"], "player": m["player"],
                        "coord": Board.coord_name(m["x"], m["y"]),
                        "eval_black": ev_black, "swing": swing})
         prev_eval = ev_black
+        # 实战着法与推荐点不同且差距显著 => 记录为可改进点
+        side_moves[m["player"]] += 1
+        if (sx, sy) == (m["x"], m["y"]):
+            agree[m["player"]] += 1
+        else:
+            played = ai._point_score(board, m["x"], m["y"], p)
+            best = ai._point_score(board, sx, sy, p)
+            if best - played > 20_000:
+                missed[m["player"]].append({
+                    "n": m["n"], "played": Board.coord_name(m["x"], m["y"]),
+                    "best": best_coord, "gap": round(best - played),
+                })
 
     # 失误判定：轮到己方落子后，己方视角评估反而大幅下跌 => 疑似失误
     blunders = {"black": [], "white": []}
@@ -55,6 +74,11 @@ def analyze_game(moves, winner):
         "moves": len(moves),
         "blunders": blunders,
         "counts": total,
+        "missed": missed,
+        "agreement": {
+            k: round(agree[k] / side_moves[k], 3) if side_moves[k] else None
+            for k in ("black", "white")
+        },
         "key_moments": [e for e in events if abs(e["swing"]) > 100_000][:6],
     }
 
@@ -83,6 +107,22 @@ def analyze_game(moves, winner):
         lines.append("\n## 胜负手")
         for e in stats["key_moments"]:
             lines.append(f"- 第 {e['n']} 手 {e['coord']}（{'黑' if e['player']=='black' else '白'}）：局面分变化 {round(e['swing']):+d}")
+
+    if missed["black"] or missed["white"]:
+        lines.append("\n## 错失的机会（推荐着法对比）")
+        for side, name in (("black", "黑方"), ("white", "白方")):
+            for mm in missed[side][:3]:
+                lines.append(f"- {name}第 {mm['n']} 手走了 {mm['played']}，AI 推荐 {mm['best']}")
+        lines.append("\n这类着法未必立刻输棋，但会浪费先手效率，是水平提升的关键切入点。")
+
+    lines.append("\n## 着法质量（与 AI 推荐一致率）")
+    for side, name in (("black", "黑方"), ("white", "白方")):
+        if side_moves[side]:
+            rate = stats["agreement"][side]
+            lines.append(f"- {name}：{round(rate * 100)}%（{agree[side]}/{side_moves[side]} 手与推荐点一致）")
+    low = min(("black", "white"), key=lambda k: stats["agreement"][k] if stats["agreement"][k] is not None else 2)
+    lines.append(f"\n一致率较低的一方（{'黑方' if low == 'black' else '白方'}）在大局观与棋型选择上仍有提升空间："
+                 "建议多练习「先看对手威胁、再看自己进攻」的次序。")
 
     # 败方建议（仅在对局已分胜负时给出）
     if winner in ("black", "white"):
