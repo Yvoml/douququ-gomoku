@@ -23,6 +23,8 @@ body {
   font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   min-height: 100vh;
   overflow-x: hidden;
+  /* 与照片同调的粉白底色：樱花树隐去时自然溶入，不会突兀变白 */
+  background: linear-gradient(180deg, #fdf6f9 0%, #f9ecf2 55%, #f6e7ee 100%);
 }
 
 /* ===== 真实樱花照片背景：树冠占主画面 ===== */
@@ -88,16 +90,23 @@ section.page.active { display: block; animation: fadeIn .25s ease; }
 /* ===== 棋盘居中：风把花瓣吹散后从正中间浮上来 ===== */
 .board-center { display: flex; justify-content: center; margin: 8px auto 18px; }
 #play-card, #arena-card { width: min(700px, 100%); }
-/* 浮上动画：柔和、自然、略带景深，不是夸张的动画感 */
+/* 浮上动画：真实镜头交叉溶解的缓动——起势慢、中段顺、收尾柔 */
 #play-card, #arena-card {
-  transition: opacity 1.25s cubic-bezier(.22,.7,.24,1),
-              transform 1.25s cubic-bezier(.22,.7,.24,1),
-              filter 1.25s cubic-bezier(.22,.7,.24,1);
+  transition: opacity 1.5s cubic-bezier(.19,.72,.22,1),
+              transform 1.6s cubic-bezier(.16,.78,.24,1),
+              filter 1.3s ease-out;
 }
 .board-hidden {
   opacity: 0 !important;
-  transform: translateY(70px) scale(.955) !important;
-  filter: blur(7px) !important;
+  transform: translateY(58px) scale(.962) !important;
+  filter: blur(9px) !important;
+}
+/* 动画期间隐藏全部 UI，让樱花树完整占满画面 */
+header, .toolbar, .side-panels { transition: opacity .9s ease .15s; }
+body.intro-playing header,
+body.intro-playing .toolbar,
+body.intro-playing .side-panels {
+  opacity: 0; pointer-events: none;
 }
 .side-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 940px; margin: 0 auto; }
 .side-panels.single { grid-template-columns: 1fr; max-width: 940px; }
