@@ -48,7 +48,7 @@
           <span class="chip" id="chip-white">白</span>
           <span class="muted" id="status-text">点击「开始对局」</span>
         </div>
-        <canvas id="board" width="622" height="622"></canvas>
+        <canvas id="board" width="622" height="622" class="interactive"></canvas>
         <div class="actions">
           <button class="btn secondary" id="btn-analysis">局面分析</button>
           <button class="btn secondary" id="btn-resign">认输/结束</button>
@@ -68,7 +68,50 @@
   </section>
 
   <!-- ============ 竞技场 ============ -->
-  <section id="page-arena" class="page"></section>
+  <section id="page-arena" class="page">
+    <div class="card" style="margin-bottom:16px">
+      <h2>AI 对 AI · 斗蛐蛐竞技场</h2>
+      <div class="vs-box">
+        <div class="fighter">
+          <div class="name">⚫ 黑方 AI</div>
+          <label class="field">难度
+            <select id="arena-lv-black"><option value="1">入门 L1</option><option value="2" selected>进阶 L2</option><option value="3">大师 L3</option></select>
+          </label>
+          <div class="muted" id="arena-eval-black">—</div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="fighter">
+          <div class="name">⚪ 白方 AI</div>
+          <label class="field">难度
+            <select id="arena-lv-white"><option value="1">入门 L1</option><option value="2" selected>进阶 L2</option><option value="3">大师 L3</option></select>
+          </label>
+          <div class="muted" id="arena-eval-white">—</div>
+        </div>
+      </div>
+      <div class="actions" style="justify-content:center">
+        <button class="btn" id="arena-start">开战</button>
+        <button class="btn secondary" id="arena-stop" disabled>暂停</button>
+        <button class="btn secondary" id="arena-step" disabled>单步</button>
+        <button class="btn secondary" id="arena-review" disabled>生成复盘</button>
+        <button class="btn secondary" id="arena-export" disabled>导出棋谱</button>
+      </div>
+      <div class="speed-row">
+        <span class="muted">节奏</span>
+        <input type="range" id="arena-speed" min="60" max="1500" value="500" step="20">
+        <span class="muted" id="arena-speed-label">500ms/步</span>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div id="arena-status" class="muted" style="margin-bottom:10px">配置双方 AI 难度，点击「开战」</div>
+        <canvas id="arena-board" width="622" height="622"></canvas>
+      </div>
+      <div class="card">
+        <h2>战后复盘 · 缺点分析</h2>
+        <div id="arena-review-box" class="muted">对局结束后点击「生成复盘」。</div>
+      </div>
+    </div>
+  </section>
 
   <!-- ============ 对局库 ============ -->
   <section id="page-library" class="page"></section>
@@ -80,6 +123,7 @@
 
 <script src="/static/js/board.js"></script>
 <script src="/static/js/play.js"></script>
+<script src="/static/js/arena.js"></script>
 <script src="/static/js/tabs.js"></script>
 </body>
 </html>

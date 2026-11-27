@@ -20,11 +20,12 @@ async function api(path, opts) {
   return r.json();
 }
 
+const playBoard = document.getElementById("board");
+
 function renderState(s) {
   curState = s;
   const lm = s.moves.length ? s.moves[s.moves.length - 1] : null;
-  window._suggest = null;
-  drawBoard(s.moves, lm, s.win_line);
+  drawBoard(playBoard, s.moves, lm, s.win_line, null);
   const isPlaying = s.status === "playing";
   document.getElementById("chip-black").textContent = `黑 ${s.black_type === "ai" ? "AI L" + s.ai_level_black : "人类"}`;
   document.getElementById("chip-white").textContent = `白 ${s.white_type === "ai" ? "AI L" + s.ai_level_white : "人类"}`;
@@ -74,7 +75,7 @@ async function doAnalysis() {
     document.getElementById("analysis-box").innerHTML =
       `${adv}<br>局面分（黑方视角）：${a.score}<br>推荐着法：<b>${a.suggest.coord}</b>`;
     window._suggest = a.suggest;
-    drawBoard(curState.moves, curState.moves.length ? curState.moves[curState.moves.length - 1] : null, curState.win_line);
+    drawBoard(playBoard, curState.moves, curState.moves.length ? curState.moves[curState.moves.length - 1] : null, curState.win_line, a.suggest);
   } catch (e) { document.getElementById("analysis-box").textContent = e.message; }
 }
 
