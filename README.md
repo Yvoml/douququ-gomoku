@@ -1,77 +1,149 @@
-# 电子斗蛐蛐 · 五子棋竞技场 🦗
+# 电子斗蛐蛐 · 五子棋竞技场
 
-AI Agent 棋类对战平台：支持人机对战、**AI 对 AI 自动对跑（斗蛐蛐）**、局面分析、战后缺点分析与复盘报告、棋谱导出。前后端分离，SQLite 持久化对局。
+> AI Agent 五子棋对战平台 —— 人机对战 / AI 互搏（"斗蛐蛐"）/ 战后复盘缺点分析 / LLM 教练点评 / 棋谱导出
 
-## 功能总览
+[![CI](https://img.shields.io/badge/CI-GitHub_Actions-2088ff)](.github/workflows/ci.yml)
+[![Tests](https://img.shields.io/badge/tests-32%20passed-3fb950)](tests/)
+[![Coverage](https://img.shields.io/badge/coverage-91%25-3fb950)](tests/)
+[![Python](https://img.shields.io/badge/python-3.11+-3776ab)](requirements.txt)
 
-| 功能 | 说明 |
-| --- | --- |
-| 三种对战模式 | 双人（PVP）/ 人机（PVE，AI 自动跟手）/ AI 对 AI（竞技场） |
-| 本地 AI agent | 棋型评估 + 极小极大搜索 + α-β 剪枝，三档难度（入门/进阶/大师） |
-| 接入 AI（LLM） | 设置页填入任意 OpenAI 兼容接口（base_url / api_key / model） |
-| 对局分析 | 任意时刻评估局面：优势方、局面分、推荐着法 |
-| 战后复盘 | 启发式失误检测（缓着/明显失误/重大失误）+ 胜负手 + LLM「AI 教练点评」（若已接入） |
-| AI 对战复盘 | 竞技场对跑结束后一键生成双方缺点分析 |
-| 棋谱导出 | SGF（通用棋谱格式）/ JSON / 人类可读 TXT |
-| 对局库 | 全部对局入库（SQLite），可随时回看与导出 |
+## 系统架构
 
-## 技术栈
+```mermaid
+flowchart LR
+    subgraph 前端["前端（原生 JS + Canvas）"]
+        UI[对战 / 竞技场 / 对局库 / 设置]
+        BOARD[棋盘渲染 board.js]
+        SAKURA[樱花溶解开场动画 sakura.js]
+    end
+    subgraph 后端["后端（Flask 分层架构）"]
+        API["api.py · 路由层<br/>REST 编解码"]
+        SVC["service.py · 业务层<br/>对局流程 / AI 跟手"]
+        AI["ai.py · AI Agent<br/>战术层 + α-β 搜索"]
+        REV["review.py · 复盘<br/>缺点分析 / 优化建议"]
+        LLM["llm.py · LLM 接入<br/>OpenAI 兼容"]
+        EXP["export.py · 棋谱导出<br/>SGF / JSON / TXT"]
+    end
+    DB[("db.py · SQLite<br/>games / reviews / llm_config")]
+    ENGINE["engine.py · 规则引擎<br/>连珠判定 / 锁盘"]
 
-- **后端**：Python 3 + Flask，REST API
-- **数据库**：SQLite（对局 / 复盘 / LLM 配置三张表）
-- **AI agent**：纯 Python 实现（无第三方依赖），LLM 通过 OpenAI 兼容 `/chat/completions` 接入
-- **前端**：原生 HTML/CSS/JS + Canvas 棋盘
+    UI --> API
+    API --> SVC
+    SVC --> AI
+    SVC --> DB
+    SVC --> ENGINE
+    API --> REV & LLM & EXP
+    REV --> AI
+    REV --> LLM
+```
+
+### 目录结构
+
+```
+douququ-gomoku/
+├── app.py                  # 入口（薄壳）：create_app + 启动
+├── gomoku/
+│   ├── config.py           # 配置（环境变量：GOMOKU_DB / PORT / HOST）
+│   ├── api.py              # HTTP 路由层（create_app 工厂）
+│   ├── service.py          # 业务层（对局创建/落子/AI 步进/认输）
+│   ├── engine.py           # 五子棋规则引擎（连珠判定/锁盘）
+│   ├── ai.py               # 本地 AI agent（棋型评估+战术层+α-β搜索）
+│   ├── review.py           # 战后复盘（失误分级/漏防胜点/推荐着法对比）
+│   ├── llm.py              # OpenAI 兼容大模型接入（复盘点评）
+│   ├── export.py           # 棋谱导出（SGF/JSON/TXT）
+│   └── db.py               # SQLite 数据访问（路径可注入）
+├── static/                 # 前端（原生 JS/Canvas，无构建依赖）
+│   ├── index.html
+│   ├── css/style.css
+│   ├── img/sakura-real.jpg # 实拍樱花背景
+│   └── js/                 # sakura / board / play / arena / library / settings / tabs
+├── tests/                  # pytest 单元测试（32 项）+ 端到端冒烟测试
+├── .github/workflows/ci.yml  # CI：推送自动跑测试
+├── Dockerfile              # 生产镜像（含健康检查）
+└── docker-compose.yml      # 一键部署（数据卷持久化）
+```
 
 ## 快速开始
 
+### 方式一：直接运行
+
 ```bash
 pip install -r requirements.txt
-python3 app.py
-# 浏览器打开 http://localhost:5000
+python app.py                 # http://localhost:5000
 ```
 
-## 接入大模型（可选）
+### 方式二：Docker（推荐生产部署）
 
-「AI 设置」页填入任意 OpenAI 兼容服务即可，例如：
-
-- OpenAI：`https://api.openai.com/v1`，模型 `gpt-4o-mini`
-- DeepSeek：`https://api.deepseek.com/v1`，模型 `deepseek-chat`
-- 通义千问：`https://dashscope.aliyuncs.com/compatible-mode/v1`，模型 `qwen-plus`
-
-保存后，复盘报告会自动附加「AI 教练点评」。未配置时复盘仍可使用（本地启发式分析）。
-
-## API 一览
-
-```
-POST /api/games                  创建对局 {mode: pvp|pve|ave, ai_level_black, ai_level_white, human_color}
-GET  /api/games                  对局列表
-GET  /api/games/<id>             对局状态
-POST /api/games/<id>/move        人类落子 {x, y}（PVE 下 AI 自动跟手）
-POST /api/games/<id>/ai_step     AI 走一步（竞技场循环调用）
-POST /api/games/<id>/resign      认输
-GET  /api/games/<id>/analysis    局面分析
-POST /api/games/<id>/review      生成战后复盘
-GET  /api/games/<id>/review      查看已存复盘
-GET  /api/games/<id>/export      导出棋谱 ?format=sgf|json|txt
-GET|POST /api/llm/config         LLM 接入配置
+```bash
+docker compose up --build -d  # http://localhost:5000，数据持久化到 ./data
 ```
 
-## 项目结构
+### 运行测试
 
+```bash
+pip install -r requirements-dev.txt
+python -m pytest tests/ -q --cov=gomoku        # 单元测试 + 覆盖率
+python tests/smoke_test.py                     # 端到端冒烟（需先启动服务）
 ```
-app.py              Flask 入口与全部 REST API
-gomoku/
-  engine.py         五子棋规则引擎（棋盘/落子/连珠判定/坐标）
-  ai.py             本地 AI agent（评估/搜索/局面分析）
-  review.py         战后复盘（失误检测 + LLM 点评）
-  llm.py            OpenAI 兼容 LLM 接入层
-  export.py         棋谱导出（SGF/JSON/TXT）
-  db.py             SQLite 数据层
-static/             前端（棋盘 Canvas、对战页、竞技场、对局库、设置页）
-tests/smoke_test.py 端到端冒烟测试
-data/               运行时生成 douququ.db（不入库）
+
+### 环境变量
+
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `PORT` | `5000` | 服务端口 |
+| `HOST` | `0.0.0.0` | 监听地址 |
+| `GOMOKU_DB` | `<项目>/data/douququ.db` | SQLite 路径（测试/部署可覆盖） |
+
+## API 文档
+
+所有接口返回 JSON，错误格式 `{"error": "..."}`，状态码 400/404。
+
+| 方法 | 路径 | 参数 | 说明 |
+| --- | --- | --- | --- |
+| `GET` | `/api/health` | — | 健康检查 |
+| `POST` | `/api/games` | `mode`(pvp/pve/ave), `human_color`, `ai_level_black`, `ai_level_white` | 创建对局，返回 `state` |
+| `GET` | `/api/games` | — | 对局列表 |
+| `GET` | `/api/games/<id>` | — | 对局状态 |
+| `POST` | `/api/games/<id>/move` | `x`, `y`（0–14）, `player`(可选) | 落子；pve 下 AI 自动跟手，返回含 `ai_reply` |
+| `POST` | `/api/games/<id>/ai_step` | — | AI 走一步（竞技场轮询用），返回 `done` |
+| `POST` | `/api/games/<id>/resign` | — | 当前行棋方认输 |
+| `GET` | `/api/games/<id>/analysis` | — | 局面分析（优势方/局面分/推荐着法） |
+| `POST` | `/api/games/<id>/review` | — | 生成复盘（≥5 手），写入数据库 |
+| `GET` | `/api/games/<id>/review` | — | 读取已存复盘 |
+| `GET` | `/api/games/<id>/export` | `format`=sgf/json/txt | 棋谱导出（attachment 下载） |
+| `GET/POST` | `/api/llm/config` | `base_url`, `api_key`, `model` | LLM 配置；GET 返回脱敏 Key |
+
+**state 结构示例**：
+
+```json
+{
+  "id": 1, "mode": "pve", "black_type": "human", "white_type": "ai",
+  "ai_level_black": 2, "ai_level_white": 2,
+  "moves": [{"player": "black", "x": 7, "y": 7, "n": 1}],
+  "status": "playing", "winner": null, "win_line": null, "next": "white"
+}
 ```
+
+## 功能亮点
+
+- **AI Agent 对战**：三档难度；战术层强制着法（立即成五 / 必堵成五点 / 活四攻防），α-β 剪枝 + 棋型评估（活三/冲四/五连分值表）
+- **AI 竞技场（斗蛐蛐）**：任意两档 AI 自动对跑，节奏 60–1500ms 可调，支持暂停/单步
+- **战后复盘**：逐步评估回放 → 失误分级（缓着/明显失误/重大失误）、漏防胜点识别、错失机会（AI 推荐着法对比）、着法质量一致率
+- **LLM 教练点评**：接入任意 OpenAI 兼容接口（DeepSeek/千问/OpenAI…），复盘自动追加专业解说，未配置自动回退本地分析
+- **棋谱导出**：SGF（通用格式）/ JSON / TXT（中文坐标可读棋谱）
+- **樱花溶解开场**：实拍照片背景，风吹落花 → 树隐去 → 棋盘浮上（交叉溶解）
+
+## 测试与质量
+
+- **单元测试**：32 项 pytest（规则引擎 / AI 战术 / 复盘 / 导出 / API 集成），覆盖率 91%
+- **端到端冒烟**：16 项（真实 HTTP 服务链路）
+- **CI**：GitHub Actions 在每次 push / PR 自动跑全量测试 + 覆盖率门禁（≥80%）
 
 ## 迭代记录
 
-本项目按功能迭代开发，每个优化点独立提交并推送，可用 `git log --oneline` 查看。
+见 [CHANGELOG.md](CHANGELOG.md)。仓库保持 `feat/fix/refactor/test/ci/docs` 规范提交，
+每次功能与修复独立成 commit，可完整回溯演进过程。
+
+## License
+
+MIT
