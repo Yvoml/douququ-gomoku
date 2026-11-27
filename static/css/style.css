@@ -70,10 +70,13 @@ table.games th { color: var(--muted); font-weight: 500; }
 .badge { padding: 2px 10px; border-radius: 999px; font-size: 12px; }
 .badge.playing { background: rgba(77,163,255,.15); color: var(--accent2); }
 .badge.finished { background: rgba(77,216,138,.15); color: var(--ok); }
-#review-report { font-size: 14px; line-height: 1.8; white-space: pre-wrap; }
-#review-report h1 { font-size: 18px; margin: 8px 0; color: var(--accent); }
-#review-report h2 { color: var(--accent2); }
-#review-report h3 { color: var(--text); }
+#review-report, #library-review-box, #arena-review-box { font-size: 14px; line-height: 1.8; }
+#library-review-box h1, #arena-review-box h1 { font-size: 18px; margin: 4px 0 10px; color: var(--accent); }
+#library-review-box h2, #arena-review-box h2 { font-size: 15px; margin: 16px 0 8px; color: var(--accent2); }
+#library-review-box li, #arena-review-box li { margin-left: 18px; margin-bottom: 4px; }
+#library-review-box blockquote, #arena-review-box blockquote {
+  border-left: 3px solid var(--line); padding-left: 10px; color: var(--muted); margin: 8px 0;
+}
 .blunder-list li { margin-left: 18px; }
 .speed-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
 input[type="range"] { flex: 1; }

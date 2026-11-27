@@ -96,7 +96,10 @@ function renderMarkdown(md) {
     .replace(/^- (.*)$/gm, "<li>$1</li>")
     .replace(/^> (.*)$/gm, "<blockquote>$1</blockquote>")
     .replace(/(<li>[\s\S]*?<\/li>)(?!\s*<li>)/g, "<ul>$1</ul>");
-  return html.replace(/\n/g, "<br>").replace(/<\/ul><br>/g, "</ul>");
+  html = html.replace(/\n/g, "<br>")
+    .replace(/<\/(h1|h2|h3|ul|li|blockquote)><br>/g, "</$1>")
+    .replace(/<br>(<h1|<h2|<h3|<ul|<blockquote)/g, "$1");
+  return html;
 }
 
 document.getElementById("arena-start").addEventListener("click", arenaStart);
