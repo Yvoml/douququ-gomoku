@@ -2,9 +2,10 @@
 
 > AI Agent 五子棋对战平台 —— 人机对战 / AI 互搏（"斗蛐蛐"）/ 战后复盘缺点分析 / LLM 教练点评 / 棋谱导出
 
-[![CI](https://img.shields.io/badge/CI-GitHub_Actions-2088ff)](.github/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/tests-32%20passed-3fb950)](tests/)
+[![CI](https://github.com/Yvoml/douququ-gomoku/actions/workflows/ci.yml/badge.svg)](https://github.com/Yvoml/douququ-gomoku/actions/workflows/ci.yml)
+[![Tests](https://img.shields.io/badge/tests-37%20passed-3fb950)](tests/)
 [![Coverage](https://img.shields.io/badge/coverage-91%25-3fb950)](tests/)
+[![Live Demo](https://img.shields.io/badge/demo-online-ff69b4)](https://aad4063d67ad55d33.app.workbuddy.host/?sharecode=HITHMXNM5K)
 [![Python](https://img.shields.io/badge/python-3.11+-3776ab)](requirements.txt)
 
 ## 系统架构
