@@ -8,7 +8,7 @@ import os
 from gomoku.config import db_path as _default_db_path
 
 _db_path_override = None   # 测试/部署可注入（set_db_path）
-_lock = threading.Lock()
+_lock = threading.RLock()  # 可重入锁：允许统计函数嵌套调用其它查询
 _conn = None
 
 
@@ -69,18 +69,33 @@ def init_db():
                 model TEXT,
                 updated_at REAL
             );
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
+                created_at REAL NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS sessions (
+                token TEXT PRIMARY KEY,
+                user_id INTEGER NOT NULL REFERENCES users(id),
+                created_at REAL NOT NULL
+            );
             """
         )
+        # 旧库迁移：games 补 owner_id 列
+        cols = {r[1] for r in c.execute("PRAGMA table_info(games)")}
+        if "owner_id" not in cols:
+            c.execute("ALTER TABLE games ADD COLUMN owner_id INTEGER")
 
 
-def create_game(mode, black_type, white_type, ai_black=2, ai_white=2):
+def create_game(mode, black_type, white_type, ai_black=2, ai_white=2, owner_id=None):
     now = time.time()
     with _lock, get_conn() as c:
         cur = c.execute(
             "INSERT INTO games (mode, black_type, white_type, ai_level_black,"
-            " ai_level_white, moves, status, created_at)"
-            " VALUES (?,?,?,?,?, '[]', 'playing', ?)",
-            (mode, black_type, white_type, ai_black, ai_white, now),
+            " ai_level_white, moves, status, created_at, owner_id)"
+            " VALUES (?,?,?,?,?, '[]', 'playing', ?, ?)",
+            (mode, black_type, white_type, ai_black, ai_white, now, owner_id),
         )
         return cur.lastrowid
 
@@ -164,3 +179,80 @@ def get_llm_config():
         if row is None:
             return None
         return dict(row)
+
+
+# ---------- 用户与会话 ----------
+
+def create_user(username, password_hash):
+    now = time.time()
+    with _lock, get_conn() as c:
+        cur = c.execute(
+            "INSERT INTO users (username, password_hash, created_at) VALUES (?,?,?)",
+            (username, password_hash, now),
+        )
+        return cur.lastrowid
+
+
+def get_user_by_username(username):
+    row = get_conn().execute(
+        "SELECT * FROM users WHERE username=?", (username,)).fetchone()
+    return dict(row) if row else None
+
+
+def get_user(uid):
+    row = get_conn().execute(
+        "SELECT id, username, created_at FROM users WHERE id=?", (uid,)).fetchone()
+    return dict(row) if row else None
+
+
+def create_session(user_id, token):
+    with _lock, get_conn() as c:
+        c.execute(
+            "INSERT INTO sessions (token, user_id, created_at) VALUES (?,?,?)",
+            (token, user_id, time.time()),
+        )
+    return token
+
+
+def get_session_user(token):
+    row = get_conn().execute(
+        "SELECT u.id, u.username, u.created_at FROM sessions s"
+        " JOIN users u ON u.id = s.user_id WHERE s.token=?",
+        (token,),
+    ).fetchone()
+    return dict(row) if row else None
+
+
+def delete_session(token):
+    with _lock, get_conn() as c:
+        c.execute("DELETE FROM sessions WHERE token=?", (token,))
+
+
+# ---------- 控制台统计 ----------
+
+def db_stats():
+    with _lock:
+        c = get_conn()
+        one = lambda sql, *a: c.execute(sql, a).fetchone()[0]
+        finished = one("SELECT COUNT(*) FROM games WHERE status='finished'")
+        wins_b = one("SELECT COUNT(*) FROM games WHERE winner='black'")
+        wins_w = one("SELECT COUNT(*) FROM games WHERE winner='white'")
+        return {
+            "tables": {
+                "games": one("SELECT COUNT(*) FROM games"),
+                "reviews": one("SELECT COUNT(*) FROM reviews"),
+                "users": one("SELECT COUNT(*) FROM users"),
+                "llm_config": one("SELECT COUNT(*) FROM llm_config"),
+            },
+            "games": {
+                "total": one("SELECT COUNT(*) FROM games"),
+                "finished": finished,
+                "playing": one("SELECT COUNT(*) FROM games WHERE status='playing'"),
+                "total_moves": one(
+                    "SELECT COALESCE(SUM(json_array_length(moves)),0) FROM games"),
+                "black_wins": wins_b,
+                "white_wins": wins_w,
+                "draws": max(0, finished - wins_b - wins_w),
+            },
+            "recent": list_games(5),
+        }

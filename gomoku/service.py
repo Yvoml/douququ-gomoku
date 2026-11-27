@@ -27,7 +27,7 @@ def state_of(g) -> dict:
     }
 
 
-def create_game(payload: dict):
+def create_game(payload: dict, owner_id=None):
     """创建对局。返回 (state, None) 或 (None, 错误信息)。"""
     mode = payload.get("mode", "pvp")
     if mode not in MODES:
@@ -46,7 +46,7 @@ def create_game(payload: dict):
         bt, wt = ("human", "ai") if human_color == "black" else ("ai", "human")
     else:
         bt, wt = MODES["ave"]
-    gid = db.create_game(mode, bt, wt, lb, lw)
+    gid = db.create_game(mode, bt, wt, lb, lw, owner_id=owner_id)
     return state_of(db.get_game(gid)), None
 
 

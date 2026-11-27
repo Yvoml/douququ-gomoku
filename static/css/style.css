@@ -193,3 +193,37 @@ input[type="range"] { flex: 1; accent-color: var(--sakura-deep); }
 ::-webkit-scrollbar-track { background: transparent; }
 a.link { color: var(--accent2); text-decoration: none; }
 a.link:hover { text-decoration: underline; }
+
+/* ============ 系统控制台 ============ */
+.console-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+@media (max-width: 900px) { .console-grid { grid-template-columns: 1fr; } }
+.stat-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.stat-card { background: rgba(255,255,255,.65); border: 1px solid var(--line); border-radius: 12px; padding: 12px 8px; text-align: center; }
+.stat-card .icon { font-size: 20px; }
+.stat-card .num { font-size: 22px; font-weight: 800; color: var(--accent2); }
+.stat-card .label { font-size: 12px; color: var(--muted); }
+.db-table, .api-doc { width: 100%; border-collapse: collapse; font-size: 13px; }
+.db-table th, .db-table td, .api-doc th, .api-doc td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+.db-table th { color: var(--accent2); font-weight: 700; white-space: nowrap; }
+.api-doc .m { font-family: ui-monospace, monospace; font-weight: 700; }
+.api-doc .m.get { color: #2e7d32; }
+.api-doc .m.post { color: #c75b00; }
+.api-doc td:nth-child(2) { font-family: ui-monospace, monospace; font-size: 12px; }
+.arch { display: flex; flex-direction: column; gap: 12px; }
+.arch-row { display: flex; align-items: stretch; gap: 10px; }
+.arch-node { flex: 1; border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 700; line-height: 1.5; }
+.arch-node small { font-weight: 400; color: var(--muted); }
+.arch-node.front { background: rgba(255,183,197,.4); border: 1px solid #f08aa5; }
+.arch-node.back  { background: rgba(173,216,255,.4); border: 1px solid #6aa9e8; }
+.arch-node.engine{ background: rgba(255,224,178,.4); border: 1px solid #e8a54a; }
+.arch-node.db    { background: rgba(197,239,197,.45); border: 1px solid #6fbf73; }
+.arch-node.llm   { background: rgba(223,193,255,.4); border: 1px solid #a678dd; }
+.arch-node.tool  { background: rgba(255,244,183,.4); border: 1px solid #cdbd4e; }
+.arch .arrow { align-self: center; font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+/* ============ 用户区与登录弹层 ============ */
+.user-box { display: flex; align-items: center; gap: 10px; }
+.user-box .btn.logged-in { border-color: var(--accent2); color: var(--accent2); }
+.auth-mask { position: fixed; inset: 0; background: rgba(40,20,30,.45); backdrop-filter: blur(4px);
+  display: none; align-items: center; justify-content: center; z-index: 200; }
+.auth-card { width: min(360px, 92vw); }

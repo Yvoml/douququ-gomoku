@@ -5,7 +5,7 @@
 """
 from flask import Flask, jsonify, request, send_from_directory, Response
 
-from gomoku import db, service, ai, review, export
+from gomoku import db, service, ai, review, export, auth
 from gomoku.config import STATIC_DIR
 
 EXPORT_META = {   # format -> (mimetype, 导出函数)
@@ -13,6 +13,13 @@ EXPORT_META = {   # format -> (mimetype, 导出函数)
     "json": ("application/json", export.export_json),
     "txt": ("text/plain", export.export_text),
 }
+
+
+def _token() -> str:
+    h = request.headers.get("Authorization", "")
+    if h.startswith("Bearer "):
+        return h[7:]
+    return request.headers.get("X-Auth-Token", "")
 
 
 def create_app() -> Flask:
@@ -32,7 +39,9 @@ def register_routes(app: Flask):
 
     @app.post("/api/games")
     def create_game():
-        state, err = service.create_game(request.get_json(force=True))
+        user = auth.current_user(_token())
+        state, err = service.create_game(request.get_json(force=True),
+                                         owner_id=user["id"] if user else None)
         return (jsonify(error=err), 400) if err else (jsonify(state=state), 201)
 
     @app.get("/api/games")
@@ -110,3 +119,45 @@ def register_routes(app: Flask):
         if cfg and cfg.get("api_key"):
             cfg["api_key"] = cfg["api_key"][:6] + "..."   # 脱敏
         return jsonify(config=cfg)
+
+    # ---------- 用户认证 ----------
+
+    @app.post("/api/auth/register")
+    def auth_register():
+        d = request.get_json(force=True)
+        user, err = auth.register(d.get("username"), d.get("password"))
+        if err:
+            return jsonify(error=err), 400
+        return jsonify(user=user), 201
+
+    @app.post("/api/auth/login")
+    def auth_login():
+        d = request.get_json(force=True)
+        user, err = auth.login(d.get("username"), d.get("password"))
+        return (jsonify(error=err), 401) if err else jsonify(user=user)
+
+    @app.post("/api/auth/logout")
+    def auth_logout():
+        auth.logout(_token())
+        return jsonify(ok=True)
+
+    @app.get("/api/auth/me")
+    def auth_me():
+        user = auth.current_user(_token())
+        return jsonify(user=user)
+
+    # ---------- 控制台统计 ----------
+
+    @app.get("/api/stats")
+    def stats():
+        return jsonify(stats=db.db_stats())
+
+    @app.get("/api/meta")
+    def meta():
+        import os
+        return jsonify(
+            app="电子斗蛐蛐 · 五子棋竞技场",
+            version="v1.0.0",
+            backend="Flask + SQLite",
+            pid=os.getpid(),
+        )

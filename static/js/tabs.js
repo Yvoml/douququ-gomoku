@@ -5,7 +5,8 @@ document.querySelectorAll("nav.tabs button").forEach(btn => {
     btn.classList.add("active");
     document.querySelectorAll("section.page").forEach(p => p.classList.remove("active"));
     document.getElementById("page-" + btn.dataset.page).classList.add("active");
-    const hook = { arena: "onArenaShow", library: "onLibraryShow", settings: "onSettingsShow" }[btn.dataset.page];
-    if (hook && typeof window[hook] === "function") window[hook]();
+    const hook = { arena: "onArenaShow", library: "onLibraryShow",
+                   settings: "onSettingsShow", console: "_onPageShow" }[btn.dataset.page];
+    if (hook && typeof window[hook] === "function") window[hook](btn.dataset.page);
   });
 });

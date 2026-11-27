@@ -19,10 +19,15 @@
     <h1>🦗 电子斗蛐蛐 · 五子棋竞技场</h1>
     <div class="sub">AI Agent 对战平台 — 人机对战 / AI 互搏 / 智能复盘 / 棋谱导出</div>
   </div>
+  <div id="user-box" class="user-box">
+    <span class="muted" id="user-name">未登录</span>
+    <button class="btn secondary" id="btn-user" onclick="openAuth()">登录 / 注册</button>
+  </div>
   <nav class="tabs">
     <button data-page="play" class="active">对战</button>
     <button data-page="arena">AI 竞技场</button>
     <button data-page="library">对局库</button>
+    <button data-page="console">系统控制台</button>
     <button data-page="settings">AI 设置</button>
   </nav>
 </header>
@@ -142,6 +147,58 @@
     </div>
   </section>
 
+  <!-- ============ 系统控制台 ============ -->
+  <section id="page-console" class="page">
+    <div class="console-grid">
+      <div class="card">
+        <h2>🗄 数据库实时统计（SQLite · data/douququ.db）</h2>
+        <div id="console-stats" class="muted">加载中…</div>
+      </div>
+      <div class="card">
+        <h2>⚙ 系统信息</h2>
+        <div id="console-meta" class="muted">加载中…</div>
+      </div>
+    </div>
+    <div class="console-grid">
+      <div class="card">
+        <h2>🧩 系统架构</h2>
+        <div class="arch">
+          <div class="arch-row"><span class="arch-node front">前端 · 原生 JS / Canvas<br><small>棋盘渲染 · 开场动画 · 5 个页面</small></span>
+            <span class="arrow">⇄ REST / JSON</span>
+            <span class="arch-node back">后端 · Flask 分层架构<br><small>api 路由 → service 业务 → db 数据</small></span></div>
+          <div class="arch-row"><span class="arch-node engine">AI Agent · 极小极大搜索<br><small>α-β剪枝 · 迭代加深 · 置换表 · VCF杀棋</small></span>
+            <span class="arrow">⇄</span>
+            <span class="arch-node db">数据库 · SQLite<br><small>games / reviews / users / sessions / llm_config</small></span></div>
+          <div class="arch-row"><span class="arch-node llm">LLM 接入 · OpenAI 兼容<br><small>复盘时生成 AI 教练点评</small></span>
+            <span class="arrow">⇄</span>
+            <span class="arch-node tool">棋谱导出 · SGF / JSON / TXT</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>📖 REST API 文档（12+ 接口）</h2>
+        <table class="api-doc">
+          <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td class="m get">GET</td><td>/api/health</td><td>健康检查</td></tr>
+            <tr><td class="m get">GET</td><td>/api/meta</td><td>系统元信息（版本/技术栈）</td></tr>
+            <tr><td class="m get">GET</td><td>/api/stats</td><td>数据库统计</td></tr>
+            <tr><td class="m post">POST</td><td>/api/auth/register</td><td>用户注册</td></tr>
+            <tr><td class="m post">POST</td><td>/api/auth/login</td><td>用户登录（返回会话 token）</td></tr>
+            <tr><td class="m post">POST</td><td>/api/auth/logout</td><td>注销会话</td></tr>
+            <tr><td class="m get">GET</td><td>/api/auth/me</td><td>当前登录用户</td></tr>
+            <tr><td class="m post">POST</td><td>/api/games</td><td>创建对局（登录后归属当前用户）</td></tr>
+            <tr><td class="m get">GET</td><td>/api/games</td><td>对局列表</td></tr>
+            <tr><td class="m post">POST</td><td>/api/games/:id/move</td><td>落子（PVE 自动 AI 跟手）</td></tr>
+            <tr><td class="m post">POST</td><td>/api/games/:id/ai_step</td><td>竞技场 AI 单步</td></tr>
+            <tr><td class="m post">POST</td><td>/api/games/:id/review</td><td>生成复盘（本地引擎 + LLM 点评）</td></tr>
+            <tr><td class="m get">GET</td><td>/api/games/:id/export</td><td>导出棋谱 ?format=sgf/json/txt</td></tr>
+            <tr><td class="m get">GET</td><td>/api/games/:id/analysis</td><td>局面分析（AI 评估+推荐着法）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ 设置 ============ -->
   <section id="page-settings" class="page">
     <div class="card" style="max-width:560px;margin:0 auto">
@@ -168,11 +225,28 @@
 </main>
 <div class="toast" id="toast"></div>
 
+<!-- 登录 / 注册弹层 -->
+<div id="auth-mask" class="auth-mask" onclick="if(event.target===this)closeAuth()">
+  <div class="card auth-card">
+    <h2 id="auth-title">用户登录</h2>
+    <label class="field">用户名<input id="auth-username" maxlength="24" placeholder="用户名"></label>
+    <label class="field">密码<input id="auth-password" type="password" placeholder="至少 6 位"></label>
+    <div class="actions">
+      <button class="btn" id="auth-submit">登录</button>
+      <button class="btn secondary" onclick="switchAuthMode()">没有账号？去注册</button>
+      <button class="btn secondary" onclick="closeAuth()">关闭</button>
+    </div>
+    <div class="muted" id="auth-msg" style="margin-top:8px"></div>
+  </div>
+</div>
+
 <script src="/static/js/sakura.js"></script>
 <script src="/static/js/board.js"></script>
 <script src="/static/js/play.js"></script>
+<script src="/static/js/auth.js"></script>
 <script src="/static/js/arena.js"></script>
 <script src="/static/js/library.js"></script>
+<script src="/static/js/console.js"></script>
 <script src="/static/js/settings.js"></script>
 <script src="/static/js/tabs.js"></script>
 </body>
