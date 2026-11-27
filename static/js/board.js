@@ -10,17 +10,17 @@ function drawBoard(canvas, moves, lastMove, winLine, suggest) {
   const ctx = canvas.getContext("2d");
   ctx.clearRect(0, 0, W, W);
 
-  // ---- 木质棋盘底 + 光影 ----
+  // ---- 樱花粉木纹底 + 光影（配色取自照片樱花粉白） ----
   const grad = ctx.createLinearGradient(0, 0, W, W);
-  grad.addColorStop(0, "#e0b96f");
-  grad.addColorStop(0.5, "#d0a75c");
-  grad.addColorStop(1, "#b98c46");
+  grad.addColorStop(0, "#fff0f5");
+  grad.addColorStop(0.5, "#fcd7e4");
+  grad.addColorStop(1, "#f3bccf");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, W);
-  // 木纹（随机细线，视觉质感）
+  // 木纹（细线，视觉质感）
   ctx.save();
-  ctx.globalAlpha = 0.05;
-  ctx.strokeStyle = "#5a3a12";
+  ctx.globalAlpha = 0.06;
+  ctx.strokeStyle = "#c06a8c";
   for (let i = 0; i < 26; i++) {
     const yy = (i * 971) % W;
     ctx.beginPath();
@@ -32,12 +32,12 @@ function drawBoard(canvas, moves, lastMove, winLine, suggest) {
   // 内阴影
   const inner = ctx.createRadialGradient(W / 2, W / 2, W * 0.35, W / 2, W / 2, W * 0.75);
   inner.addColorStop(0, "rgba(0,0,0,0)");
-  inner.addColorStop(1, "rgba(60,35,10,.18)");
+  inner.addColorStop(1, "rgba(190,90,125,.2)");
   ctx.fillStyle = inner;
   ctx.fillRect(0, 0, W, W);
 
   // ---- 网格 ----
-  ctx.strokeStyle = "rgba(60,35,10,.7)";
+  ctx.strokeStyle = "rgba(160,70,100,.62)";
   ctx.lineWidth = 1;
   for (let i = 0; i < SIZE; i++) {
     ctx.beginPath(); ctx.moveTo(px(0), py(i)); ctx.lineTo(px(SIZE - 1), py(i)); ctx.stroke();
@@ -54,7 +54,7 @@ function drawBoard(canvas, moves, lastMove, winLine, suggest) {
   });
 
   // ---- 坐标标注 ----
-  ctx.fillStyle = "rgba(70,42,12,.75)";
+  ctx.fillStyle = "rgba(150,65,95,.85)";
   ctx.font = "600 11px ui-monospace, monospace";
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   for (let x = 0; x < SIZE; x++) ctx.fillText(String.fromCharCode(65 + x), px(x), PAD - 20);
@@ -63,8 +63,8 @@ function drawBoard(canvas, moves, lastMove, winLine, suggest) {
   // ---- 胜利连线（发光） ----
   if (winLine) {
     ctx.save();
-    ctx.shadowColor = "#ff6b6b"; ctx.shadowBlur = 14;
-    ctx.strokeStyle = "rgba(255,96,96,.9)";
+    ctx.shadowColor = "#ff5f9e"; ctx.shadowBlur = 14;
+    ctx.strokeStyle = "rgba(240,80,140,.9)";
     ctx.lineWidth = 7; ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(px(winLine[0][0]), py(winLine[0][1]));
@@ -92,10 +92,10 @@ function drawBoard(canvas, moves, lastMove, winLine, suggest) {
     else { ctx.strokeStyle = "rgba(120,120,120,.55)"; ctx.lineWidth = 1; ctx.stroke(); }
   });
 
-  // ---- 最后一手标记（呼吸圈） ----
+  // ---- 最后一手标记（呼吸虚线圈） ----
   if (lastMove) {
     ctx.beginPath(); ctx.arc(px(lastMove.x), py(lastMove.y), 9, 0, Math.PI * 2);
-    ctx.strokeStyle = "#ffb84d"; ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#e84393"; ctx.lineWidth = 2.5;
     ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
   }
 

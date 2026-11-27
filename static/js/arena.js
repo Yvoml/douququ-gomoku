@@ -58,8 +58,12 @@ function arenaStart() {
     arenaRender(r.state);
     arenaRunning = true;
     setArenaButtons(true);
+    // 每局开战：短版风吹樱花动画，棋盘浮现
+    const card = document.getElementById("arena-card");
+    card.classList.add("board-hidden");
+    Sakura.intro("short", () => card.classList.remove("board-hidden"));
     arenaLoop();
-  }).catch(e => toast(e.message));
+  }).catch(e => toast(e.message, true));
 }
 
 function arenaStop() {

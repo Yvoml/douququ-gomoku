@@ -80,6 +80,13 @@ async function doAnalysis() {
   } catch (e) { document.getElementById("analysis-box").textContent = e.message; }
 }
 
+function revealPlayCard() {
+  document.getElementById("play-card").classList.remove("board-hidden");
+}
+
+// 首次进入：完整版风吹樱花开场，棋盘浮现
+Sakura.intro("full", revealPlayCard);
+
 async function newGame() {
   const mode = document.getElementById("mode").value;
   const body = {
@@ -93,6 +100,10 @@ async function newGame() {
     renderState(r.state);
     toast("对局开始，执黑先行");
     document.getElementById("analysis-box").textContent = "在对局中点击「局面分析」查看 AI 评估。";
+    // 每局开始：短版风吹樱花动画
+    const card = document.getElementById("play-card");
+    card.classList.add("board-hidden");
+    Sakura.intro("short", revealPlayCard);
   } catch (e) { toast(e.message, true); }
 }
 
