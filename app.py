@@ -143,6 +143,18 @@ def ai_step(gid):
                    done=bool(reply and reply.get("over")))
 
 
+@app.post("/api/games/<int:gid>/resign")
+def resign(gid):
+    g = db.get_game(gid)
+    if not g:
+        return jsonify(error="对局不存在"), 404
+    if g["status"] != "playing":
+        return jsonify(error="对局已结束"), 400
+    winner = "white" if g["next"] == "black" else "black"
+    db.finish_game(gid, winner, None)
+    return jsonify(state=_state(db.get_game(gid)))
+
+
 @app.get("/api/games/<int:gid>/analysis")
 def analysis(gid):
     g = db.get_game(gid)

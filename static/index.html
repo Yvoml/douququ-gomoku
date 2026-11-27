@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电子斗蛐蛐 · 五子棋竞技场</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>🦗 电子斗蛐蛐 · 五子棋竞技场</h1>
+    <div class="sub">AI Agent 对战平台 — 人机对战 / AI 互搏 / 智能复盘 / 棋谱导出</div>
+  </div>
+  <nav class="tabs">
+    <button data-page="play" class="active">对战</button>
+    <button data-page="arena">AI 竞技场</button>
+    <button data-page="library">对局库</button>
+    <button data-page="settings">AI 设置</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ 对战页 ============ -->
+  <section id="page-play" class="page active">
+    <div class="card" style="margin-bottom:16px">
+      <h2>新建对局</h2>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">
+        <label class="field">模式
+          <select id="mode">
+            <option value="pvp">双人对战</option>
+            <option value="pve" selected>人机对战</option>
+          </select>
+        </label>
+        <label class="field">我的执子
+          <select id="human-color"><option value="black">黑（先手）</option><option value="white">白（后手）</option></select>
+        </label>
+        <label class="field">AI 难度
+          <select id="ai-level"><option value="1">入门</option><option value="2" selected>进阶</option><option value="3">大师</option></select>
+        </label>
+        <button class="btn" id="btn-new-game">开始对局</button>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div id="status-bar">
+          <span class="chip" id="chip-black">黑</span>
+          <span class="chip" id="chip-white">白</span>
+          <span class="muted" id="status-text">点击「开始对局」</span>
+        </div>
+        <canvas id="board" width="622" height="622"></canvas>
+        <div class="actions">
+          <button class="btn secondary" id="btn-analysis">局面分析</button>
+          <button class="btn secondary" id="btn-resign">认输/结束</button>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <h2>对局分析</h2>
+          <div id="analysis-box" class="muted">在对局中点击「局面分析」，AI agent 会评估当前形势并推荐着法。</div>
+        </div>
+        <div class="card">
+          <h2>落子记录</h2>
+          <div id="move-log" class="muted">—</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 竞技场 ============ -->
+  <section id="page-arena" class="page"></section>
+
+  <!-- ============ 对局库 ============ -->
+  <section id="page-library" class="page"></section>
+
+  <!-- ============ 设置 ============ -->
+  <section id="page-settings" class="page"></section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="/static/js/board.js"></script>
+<script src="/static/js/play.js"></script>
+<script src="/static/js/tabs.js"></script>
+</body>
+</html>
