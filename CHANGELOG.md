@@ -1,3 +1,17 @@
+## v1.0.0（正式项目化）
+
+- refactor: 后端分层架构（api 路由 / service 业务 / config 配置 / db 数据访问），create_app 工厂，数据库路径可注入
+- test: pytest 单元测试 32 项、覆盖率 91%（引擎/AI/复盘/导出/API 集成）；修复引擎赢后未锁盘缺陷
+- ci+docker: GitHub Actions 自动测试流水线（覆盖率门禁 80%）、Dockerfile（含健康检查）与 docker-compose
+- docs: README 重写——系统架构图、目录结构、API 文档、部署手册
+- feat: AI 增强——Zobrist 置换表 + 迭代加深 alpha-beta（L3 深度 6 + 时间预算）+ VCF 连续冲四杀棋搜索；L3 对 L2 三连胜
+
+## v0.2.0（樱花视觉重构）
+
+- feat: 真实照片背景 + 交叉溶解开场（风吹落花→树隐去→棋盘浮现，花瓣预渲染贴图）
+- feat: 棋盘居中布局；开场动画期间隐藏 UI
+
+## v0.1.x
 # 迭代记录 / CHANGELOG
 
 遵循「小步提交、每次优化独立可回溯」的原则，每个条目对应一次 Git 提交。
@@ -5,7 +19,7 @@
 ## v0.1.1
 - `fix` 数据库文件路径错误地落在 `gomoku/data/`，改为项目根 `data/`（首次运行会自动创建）
 
-## v0.1.0
+## v0.1.0（旧版）
 
 ### 功能搭建
 - `chore` 初始化项目骨架：SQLite 数据层（games / reviews / llm_config）、依赖、gitignore
