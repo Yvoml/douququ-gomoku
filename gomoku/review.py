@@ -15,6 +15,16 @@ def _fmt_moves(board):
     return " ".join(out)
 
 
+def _winning_points(board, p):
+    """对手当前可直接成五的点。"""
+    from gomoku.ai import SCORES
+    pts = []
+    for x, y in ai.candidates(board, limit=30):
+        if ai._point_score(board, x, y, p) >= SCORES["five"]:
+            pts.append((x, y))
+    return pts
+
+
 def analyze_game(moves, winner):
     """本地启发式复盘，返回 (markdown 文本, 结构化数据)。"""
     board = Board()
@@ -22,14 +32,24 @@ def analyze_game(moves, winner):
     missed = {"black": [], "white": []}  # 错失更优着法
     agree = {"black": 0, "white": 0}     # 与 AI 推荐一致的手数
     side_moves = {"black": 0, "white": 0}
+    missed_defense = []                  # 漏防对手胜点
     prev_eval = 0  # 黑方视角
     for m in moves:
         p = BLACK if m["player"] == "black" else WHITE
+        opp = WHITE if p == BLACK else BLACK
+        # 落子前：对手是否已有可直接成五的点？本手是否去堵？
+        threats = _winning_points(board, opp)
+        if threats and (m["x"], m["y"]) not in threats:
+            missed_defense.append({"n": m["n"], "player": m["player"],
+                                   "coord": Board.coord_name(m["x"], m["y"]),
+                                   "threat": Board.coord_name(*threats[0])})
         # 落子前：对比 AI 推荐点与实战点（同步走棋前局面）
         sx, sy, _ = ai.quick_suggest(board)
         best_coord = Board.coord_name(sx, sy)
         board.grid[m["y"]][m["x"]] = p
         board.moves.append({"player": m["player"], "x": m["x"], "y": m["y"], "n": m["n"]})
+        if board._win_line(m["x"], m["y"], p) and missed_defense and missed_defense[-1]["n"] == m["n"]:
+            missed_defense.pop()  # 本手直接成五，防守问题不再成立
         ev_black = ai.evaluate(board, BLACK)
         swing = ev_black - prev_eval
         events.append({"n": m["n"], "player": m["player"],
@@ -67,6 +87,16 @@ def analyze_game(moves, winner):
             "n": e["n"], "coord": e["coord"], "severity": sev,
             "eval_after": e["eval_black"],
         })
+
+    # 合并漏防胜点
+    for md in missed_defense:
+        blunders[md["player"]].append({
+            "n": md["n"], "coord": md["coord"],
+            "severity": f"漏防胜点（对手 {md['threat']} 可直接成五）",
+            "eval_after": None,
+        })
+    for side in ("black", "white"):
+        blunders[side].sort(key=lambda b: b["n"])
 
     total = {"black": len(blunders["black"]), "white": len(blunders["white"])}
     loser = "white" if winner == "black" else "black"

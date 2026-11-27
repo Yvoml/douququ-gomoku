@@ -16,16 +16,15 @@ SCORES = {
 }
 
 
-def _line_score(cells):
-    """对一条含两端边界的线段序列打分。cells: 1/2/0/-1(边界)"""
+def _line_score(cells, player):
+    """对一条线段打分，只统计 player 的棋型（1=黑 2=白 0=空 -1=边界）。"""
     s = 0
     n = len(cells)
     i = 0
     while i < n:
-        if cells[i] in (1, 2):
-            p = cells[i]
+        if cells[i] == player:
             j = i
-            while j < n and cells[j] == p:
+            while j < n and cells[j] == player:
                 j += 1
             cnt = j - i
             left = cells[i - 1] if i > 0 else -1
@@ -82,14 +81,12 @@ def _all_lines(board):
 
 
 def evaluate(board, player):
-    """全局评估：player 视角分值。"""
+    """全局评估：player 视角分值（双方分别计分，再做差）。"""
     opp = WHITE if player == BLACK else BLACK
     my = opp_s = 0
     for cells in _all_lines(board):
-        my += _line_score(cells)
-        flipped = [None if c == -1 else (0 if c == 0 else (WHITE if c == BLACK else BLACK))
-                   for c in cells]
-        opp_s += _line_score(flipped)
+        my += _line_score(cells, player)
+        opp_s += _line_score(cells, opp)
     return my - opp_s * 1.1  # 略偏重防守对手
 
 
@@ -124,7 +121,7 @@ def _point_score(board, x, y, player):
         cells = []
         for i in range(-4, 5):
             cells.append(board.at(x + dx * i, y + dy * i))
-        s += _line_score(cells)
+        s += _line_score(cells, player)
     board.grid[y][x] = saved
     return s
 
