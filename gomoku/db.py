@@ -5,15 +5,27 @@ import time
 import json
 import os
 
-DB_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                       "data", "douququ.db")
+from gomoku.config import db_path as _default_db_path
+
+_db_path_override = None   # 测试/部署可注入（set_db_path）
 _lock = threading.Lock()
 _conn = None
 
 
+def set_db_path(path: str):
+    """切换数据库文件（重置连接）。pytest 用临时库，避免污染真实数据。"""
+    global _db_path_override, _conn
+    _db_path_override = path
+    _conn = None
+
+
+def get_db_path() -> str:
+    return _db_path_override or _default_db_path()
+
+
 def _connect():
-    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
-    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+    os.makedirs(os.path.dirname(get_db_path()) or ".", exist_ok=True)
+    conn = sqlite3.connect(get_db_path(), check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn
 
