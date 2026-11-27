@@ -2,12 +2,12 @@
 let curState = null;
 let busy = false;
 
-function toast(msg) {
+function toast(msg, isErr) {
   const t = document.getElementById("toast");
   t.textContent = msg;
   t.classList.add("show");
   clearTimeout(t._t);
-  t._t = setTimeout(() => t.classList.remove("show"), 2200);
+  t._t = setTimeout(() => t.classList.remove("show"), isErr ? 6000 : 2200);
 }
 
 async function api(path, opts) {
@@ -62,7 +62,7 @@ async function onBoardClick(g) {
     });
     renderState(r.state);
     if (r.state.status === "finished") toast(r.state.winner === "draw" ? "和棋！" : `${r.state.winner === "black" ? "黑方" : "白方"}获胜！`);
-  } catch (e) { toast(e.message); }
+  } catch (e) { toast(e.message, true); }
   busy = false;
 }
 
@@ -93,7 +93,7 @@ async function newGame() {
     renderState(r.state);
     toast("对局开始，执黑先行");
     document.getElementById("analysis-box").textContent = "在对局中点击「局面分析」查看 AI 评估。";
-  } catch (e) { toast(e.message); }
+  } catch (e) { toast(e.message, true); }
 }
 
 document.getElementById("btn-new-game").addEventListener("click", newGame);
@@ -105,5 +105,5 @@ document.getElementById("btn-resign").addEventListener("click", async () => {
     const r = await api(`/api/games/${curState.id}/resign`, { method: "POST" });
     renderState(r.state);
     toast(`${r.state.winner === "black" ? "黑方" : "白方"}获胜（对方认输）`);
-  } catch (e) { toast(e.message); }
+  } catch (e) { toast(e.message, true); }
 });

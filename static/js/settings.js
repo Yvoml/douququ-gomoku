@@ -28,7 +28,7 @@ document.getElementById("llm-save").addEventListener("click", async () => {
     toast("AI 接入配置已保存");
     document.getElementById("llm-key").value = "";
     loadLlmConfig();
-  } catch (e) { toast(e.message); }
+  } catch (e) { toast(e.message, true); }
 });
 
 window.onSettingsShow = loadLlmConfig;

@@ -36,7 +36,7 @@ async function arenaStep() {
       arenaStop();
       toast(r.state.winner === "draw" ? "和棋！" : `${r.state.winner === "black" ? "黑方" : "白方"} AI 获胜！`);
     }
-  } catch (e) { arenaStop(); toast(e.message); }
+  } catch (e) { arenaStop(); toast(e.message, true); }
 }
 
 function arenaLoop() {
