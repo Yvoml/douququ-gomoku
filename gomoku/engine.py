@@ -14,12 +14,15 @@ class Board:
     def __init__(self, moves=None):
         self.grid = [[EMPTY] * SIZE for _ in range(SIZE)]
         self.moves = []
+        self._over = False   # 胜负已分后锁盘
         if moves:
             for m in moves:
                 self.place(m["player"], m["x"], m["y"])
 
     def place(self, player, x, y):
         """落子并返回胜负结果。player: 'black'/'white'。非法则抛 RuleError。"""
+        if self._over:
+            raise RuleError("对局已结束")
         p = BLACK if player == "black" else WHITE
         if not (0 <= x < SIZE and 0 <= y < SIZE):
             raise RuleError("坐标越界")
@@ -32,8 +35,10 @@ class Board:
         self.moves.append({"player": player, "x": x, "y": y, "n": len(self.moves) + 1})
         line = self._win_line(x, y, p)
         if line:
+            self._over = True
             return {"over": True, "winner": player, "win_line": line}
         if len(self.moves) >= SIZE * SIZE:
+            self._over = True
             return {"over": True, "winner": "draw", "win_line": None}
         return {"over": False, "winner": None, "win_line": None}
 
