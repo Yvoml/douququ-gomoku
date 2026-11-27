@@ -5,7 +5,8 @@ import time
 import json
 import os
 
-DB_PATH = os.path.join(os.path.dirname(__file__), "data", "douququ.db")
+DB_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                       "data", "douququ.db")
 _lock = threading.Lock()
 _conn = None
 
