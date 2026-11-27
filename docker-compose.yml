@@ -1,0 +1,10 @@
+services:
+  douququ:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/app/data        # 对局数据持久化
+    restart: unless-stopped
+    environment:
+      - PORT=5000

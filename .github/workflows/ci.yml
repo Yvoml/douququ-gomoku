@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Run unit tests with coverage
+        run: |
+          python -m pytest tests/ -q --cov=gomoku --cov-report=term --cov-fail-under=80
+
+      - name: Smoke test (end-to-end via running server)
+        run: |
+          python app.py &
+          sleep 3
+          python tests/smoke_test.py
